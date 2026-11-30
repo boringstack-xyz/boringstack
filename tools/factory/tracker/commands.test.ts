@@ -308,6 +308,35 @@ describe("factory pr", () => {
     expect(fake.calls.some((call) => call.args[0] === "issue")).toBe(false);
   });
 
+  test("a branch with no issue keeps its commit subject, so a subject that is not conventional is refused", async () => {
+    const plain = "fix/billing-copy";
+
+    git(root, ["branch", "-f", plain, BRANCH]);
+    git(root, ["update-ref", `refs/remotes/origin/${plain}`, plain]);
+    const fake = fakeRunner((command) =>
+      command === "bash" ? failResult("not a conventional commit") : undefined
+    );
+    const outcome = await prWith(depsOf(fake))([plain], contextOf());
+    const check = fake.calls.find((call) => call.command === "bash");
+
+    expect(outcome.code).toBe(1);
+    expect(outcome.summary).toContain("commit-title check");
+    expect(check?.args.at(-1)).toBe("fix: billing copy");
+    expect(writes(fake.calls)).toHaveLength(0);
+  });
+
+  test("refuses an agent branch that has no issue", async () => {
+    const fake = fakeRunner();
+    const outcome = await prWith(depsOf(fake))(
+      ["agent/triage/tidy"],
+      contextOf()
+    );
+
+    expect(outcome.code).toBe(1);
+    expect(outcome.summary).toContain("agent branch");
+    expect(fake.calls).toHaveLength(0);
+  });
+
   test("refuses a protected branch as the head of a pull request", async () => {
     const fake = fakeRunner(ghIssueView());
     const outcome = await prWith(depsOf(fake))(["main"], contextOf());

@@ -36,12 +36,26 @@ const run = (command: string, args: readonly string[]): string | undefined => {
   return result.status === 0 ? result.stdout.trim() : undefined;
 };
 
-/** What the UI's installed Playwright would download, without downloading it. */
-const playwrightDryRun = (root: string): string | undefined => {
+/**
+ * What the UI's installed Playwright would download, without downloading it.
+ * Only the installed binary is asked: a package runner would fetch the newest
+ * Playwright when none is installed and report that version's folders.
+ */
+const playwrightDryRun = (roots: readonly string[]): string | undefined => {
+  const ui = roots
+    .map((root) => join(root, "apps", "ui"))
+    .find((folder) =>
+      existsSync(join(folder, "node_modules", ".bin", "playwright"))
+    );
+
+  if (ui === undefined) {
+    return undefined;
+  }
+
   const result = spawnSync(
-    process.execPath,
-    ["x", "playwright", "install", "--dry-run", PLAYWRIGHT_BROWSER],
-    { cwd: join(root, "apps", "ui"), encoding: "utf8", timeout: 30_000 }
+    join(ui, "node_modules", ".bin", "playwright"),
+    ["install", "--dry-run", PLAYWRIGHT_BROWSER],
+    { cwd: ui, encoding: "utf8", timeout: 30_000 }
   );
 
   return result.status === 0 ? result.stdout : undefined;
@@ -219,7 +233,12 @@ export const doctorCommand: IFactoryCommand = {
             fix: "update git (worktrees need git 2.5 or later)",
           }
     );
-    checks.push(playwrightCheck(playwrightDryRun(runtime.main), existsSync));
+    checks.push(
+      playwrightCheck(
+        playwrightDryRun([context.root, runtime.main]),
+        existsSync
+      )
+    );
     checks.push(sharedWritable(runtime.shared));
     checks.push(await slotPortChecks(runtime.shared));
 
