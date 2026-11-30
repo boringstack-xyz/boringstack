@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
   baseTemplateVariables,
   formatSender,
+  isValidEmail,
   normalizeEmail,
   validateEmailMessage,
   withEmailTimeout,
@@ -230,6 +231,14 @@ describe("normalizeEmail", () => {
     expect(normalizeEmail(`${fullwidthA}dmin@example.com`)).toBe(
       "admin@example.com"
     );
+  });
+
+  test("an address made only of invisible characters stops being valid", () => {
+    const zeroWidthSpace = String.fromCharCode(0x200b);
+    const hidden = `${zeroWidthSpace}@example.com`;
+
+    expect(isValidEmail(hidden)).toBe(true);
+    expect(isValidEmail(normalizeEmail(hidden))).toBe(false);
   });
 
   test("removes invisible characters", () => {

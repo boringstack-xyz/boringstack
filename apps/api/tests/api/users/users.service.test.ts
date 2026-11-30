@@ -166,6 +166,24 @@ describe("UsersService.updateProfile", () => {
     expect(after?.updatedAt).not.toBe(before?.updatedAt);
   });
 
+  test("stores names without bidirectional overrides or control characters", async () => {
+    if (!(await requireDb())) {
+      return;
+    }
+
+    const userId = await seedUser();
+    const rightToLeftOverride = String.fromCharCode(0x202e);
+    const nullByte = String.fromCharCode(0);
+
+    const updated = await usersService.updateProfile(userId, {
+      firstName: `Re${rightToLeftOverride}named`,
+      lastName: `Per${nullByte}son`,
+    });
+
+    expect(updated.firstName).toBe("Renamed");
+    expect(updated.lastName).toBe("Person");
+  });
+
   test("throws notFound when the user does not exist", async () => {
     if (!(await requireDb())) {
       return;

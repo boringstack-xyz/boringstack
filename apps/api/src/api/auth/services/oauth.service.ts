@@ -3,10 +3,11 @@ import { db } from "../../../clients/postgres";
 import { userAuthProviders, users } from "../../../clients/postgres/schema";
 import { env } from "../../../config/env";
 import { AUDIT_ACTIONS, auditLogService } from "../../../lib/audit-log";
-import { normalizeEmail } from "../../../lib/email";
+import { isValidEmail, normalizeEmail } from "../../../lib/email";
 import { ApiErrors } from "../../../lib/errors";
 import { notifications } from "../../../lib/notifications";
 import { canDisconnect, type IOAuthProfile } from "../../../lib/oauth";
+import { sanitizeText } from "../../../lib/text";
 import { now } from "../../../lib/time/now";
 import { accountsService, joinRequestsService } from "../../accounts";
 import { authWelcomeEvent } from "../../notifications/events";
@@ -35,6 +36,17 @@ export class OAuthAuthService {
     profile: IOAuthProfile
   ): Promise<IOAuthLoginResult> {
     const email = normalizeEmail(profile.email);
+
+    /*
+     * A provider's profile is input like any other, and it never passed a
+     * route schema. Refuse an address that is not one once canonical.
+     */
+    if (!isValidEmail(email)) {
+      throw ApiErrors.invalidInput(
+        "The sign-in provider returned an invalid email address",
+        "email"
+      );
+    }
 
     const result = await db.transaction(async (tx) => {
       const link = await tx.query.userAuthProviders.findFirst({
@@ -76,8 +88,8 @@ export class OAuthAuthService {
             .insert(users)
             .values({
               email,
-              firstName: profile.firstName,
-              lastName: profile.lastName,
+              firstName: sanitizeText(profile.firstName),
+              lastName: sanitizeText(profile.lastName),
               emailVerifiedAt: profile.emailVerified ? now() : null,
             })
             .returning();

@@ -52,6 +52,12 @@ describe("sanitizeText", () => {
   test("trims surrounding whitespace", () => {
     expect(sanitizeText("  hello  ")).toBe("hello");
   });
+
+  test("composes a letter and accent that a removed character separated", () => {
+    expect(sanitizeText(`e${RIGHT_TO_LEFT_OVERRIDE}${COMBINING_ACUTE}`)).toBe(
+      "\u00E9"
+    );
+  });
 });
 
 describe("canonicalizeIdentifier", () => {
@@ -79,5 +85,19 @@ describe("canonicalizeIdentifier", () => {
 
   test("trims surrounding whitespace and keeps case", () => {
     expect(canonicalizeIdentifier("  Admin  ")).toBe("Admin");
+  });
+
+  test("composes a letter and accent that an invisible character separated", () => {
+    expect(
+      canonicalizeIdentifier(`re${ZERO_WIDTH_SPACE}${COMBINING_ACUTE}`)
+    ).toBe("r\u00E9");
+  });
+
+  test("gives the same result when run on its own output", () => {
+    const once = canonicalizeIdentifier(
+      `${FULLWIDTH_A}${ZERO_WIDTH_JOINER}${COMBINING_ACUTE}`
+    );
+
+    expect(canonicalizeIdentifier(once)).toBe(once);
   });
 });

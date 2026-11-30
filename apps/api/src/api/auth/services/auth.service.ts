@@ -9,6 +9,7 @@ import { env } from "../../../config/env";
 import { logger } from "../../../config/logger";
 import { AUDIT_ACTIONS, auditLogService } from "../../../lib/audit-log";
 import {
+  isValidEmail,
   maskEmailForLogging,
   normalizeEmail,
   sendTemplate,
@@ -47,6 +48,14 @@ import { nowMs } from "../../../lib/time/now";
 export class AuthService {
   async register(data: IRegisterInput): Promise<IPendingRegistration> {
     const email = normalizeEmail(data.email);
+
+    /*
+     * The route validated the address as typed. Canonicalizing removes
+     * invisible characters, so check again what will be stored.
+     */
+    if (!isValidEmail(email)) {
+      throw ApiErrors.invalidInput("Enter a valid email address", "email");
+    }
 
     const existing = await db.query.users.findFirst({
       where: eq(users.email, email),
