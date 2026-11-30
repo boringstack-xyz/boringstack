@@ -26,6 +26,26 @@ describe("AuthService.register", () => {
     await cleanDatabase();
   });
 
+  test("refuses an email that is not an address once invisible characters are removed", async () => {
+    const zeroWidthSpace = String.fromCharCode(0x200b);
+    let caught: unknown;
+
+    try {
+      await authService.register({
+        email: `${zeroWidthSpace}@example.com`,
+        password: VALID_PASSWORD,
+      });
+    } catch (error: unknown) {
+      caught = error;
+    }
+
+    if (!(caught instanceof ApiError)) {
+      throw new Error("expected ApiError");
+    }
+
+    expect(caught.statusCode).toBe(400);
+  });
+
   test("creates a pending user + hash + verification token, NO account, NO membership", async () => {
     if (!(await requireDb())) {
       return;

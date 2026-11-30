@@ -90,6 +90,29 @@ Remote agents (cloud sessions, the GitHub Actions lanes, a self-hosted host) are
 checkout is set up for. Cloud sessions read this repository's `.claude/settings.json`, so the hooks
 come with the checkout. Whether the gate passes inside a cloud VM is not verified yet.
 
+## Security principles
+
+These principles sit behind the lint rules, CI scans and security specification.
+A rule tells you what failed; these tell you what to do where no rule exists
+yet.
+
+| Principle | What it means here |
+| --- | --- |
+| Defensive programming | Assume the call fails and the value is absent. No `any`, `as` or `!`; throw `ApiErrors.*`; multi-step writes go in one transaction; config is validated at boot and the process refuses to start on a bad value. |
+| Defense in depth | No control is the only one. Keep the check in the service even when the route, the proxy or the UI already checks. Rate limits exist at the edge and in the app; the firewall exists at the provider and on the host. |
+| Validate, then sanitize | Every route has a TypeBox schema with bounds (`maxLength`, `format`, enums). Reject bad input rather than repair it. For what you must accept, clean what you store: `sanitizeText` for text a person typed, `canonicalizeIdentifier` for anything compared for identity (`apps/api/src/lib/text`). |
+| Least privilege | Grant the smallest scope that works: workflow `permissions` start at `contents: read`, containers run as a non-root user with `no-new-privileges`, database roles get column-level grants, each host gets a token for one vault. Widen with a written reason. |
+| No input is trusted | Request bodies, headers, query strings, webhooks, OAuth profiles, files, queue payloads and model output are all hostile until checked. The right shape is not the right value: a string can carry look-alike characters, invisible characters, control bytes or another encoding. Verify signatures before parsing. Input never becomes trusted; it becomes validated for one use, and the next use needs its own check. |
+| Deny by default | Authorization runs on every request, on the server, against the database. A route that reads `membership` must authorize explicitly, by checking `membership.role` or calling `requireAbility(...)` or `enforceLimit(...)` (lint: `elysia/route-must-check-ability`); every query on an account-scoped table filters by `accountId`. What the client sent, and what the UI hides, decide nothing. |
+| Encode on output | Cleaning input does not stop injection; encoding at the point of use does. SQL goes through Drizzle parameters, HTML through React escaping, and no shell command, URL or query is built by joining strings. |
+| Fail closed | When a check errors or cannot run, the answer is no. The one exception is deliberate and documented: JWT revocation fails open when the cache is down (`JWT_REVOCATION_FAIL_CLOSED=true` reverses it). A new exception needs the same written reason. |
+| Dependencies are input too | Packages, GitHub Actions and container images are someone else's code. Versions are exact-pinned, new releases wait out a 7-day quarantine, actions are pinned by SHA. Fix a vulnerable dependency; do not suppress the alert. |
+| Leave a trail, leak nothing | Every mutating service method records an audit event. Logs and audit metadata never carry PII, tokens or secrets. |
+| Use the stack's crypto and auth | Passwords, tokens, JWTs and sessions go through `src/lib/password`, `src/lib/tokens`, `src/lib/jwt`. Do not hand-roll hashing, comparison or session logic. Credentials are short-lived and rotatable. |
+| Secrets stay out of files | Production secrets come from a secret manager at process start (`op run` with `op://` references), never from a plaintext `.env` on the host and never from git. Raw `.env` is for solo local development only. See `apps/docs/src/content/docs/infra/secrets.mdx`. |
+
+Enforcement and the production checklist: [apps/api/SECURITY.md](apps/api/SECURITY.md).
+
 ## Layout
 
 | Path              | Role                   |

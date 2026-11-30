@@ -94,6 +94,10 @@ on npm; their source and release flow live at
 - Canonical modules: `src/api/auth/`, `src/api/users/`, `src/api/billing/`.
 - Add a lint-meta rule → implement `IMetaRule` under `scripts/lint-meta/rules/<category>/`, register in `registry.ts`, run `bun run generate:lint-meta-docs`, test in `tests/lint-meta/`, then refresh boringstack docs data via `.github` `bun run generate:docs-data`.
 - Throw `ApiErrors.*`, never `new Error(...)`.
+- A schema checks shape, not content. Before storing text a person typed, run
+  `sanitizeText`; before comparing an identifier (email, slug, handle), run
+  `canonicalizeIdentifier`. Both live in `src/lib/text`. Emails go through
+  `normalizeEmail`, which already does this.
 - Audit log via `auditLogService.record({ ... })` — `void`-prefixed.
 - Logger: `logger.info("msg", { event: "x.y.z", ... })`.
 - Tests: `tests/helpers/db.ts` re-exports `db`, `eq`, schema tables.

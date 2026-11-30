@@ -33,6 +33,45 @@ describe("OAuthAuthService.loginOrRegisterFromProfile", () => {
     await cleanDatabase();
   });
 
+  test("refuses a profile whose email is not an address once invisible characters are removed", async () => {
+    const zeroWidthSpace = String.fromCharCode(0x200b);
+    let caught: unknown;
+
+    try {
+      await oauthAuthService.loginOrRegisterFromProfile(
+        "google",
+        profile({ email: `${zeroWidthSpace}@example.com` })
+      );
+    } catch (error: unknown) {
+      caught = error;
+    }
+
+    if (!(caught instanceof ApiError)) {
+      throw new Error("expected ApiError");
+    }
+
+    expect(caught.statusCode).toBe(400);
+  });
+
+  test("stores provider names without bidirectional overrides", async () => {
+    if (!(await requireDb())) {
+      return;
+    }
+
+    const rightToLeftOverride = String.fromCharCode(0x202e);
+
+    const result = await oauthAuthService.loginOrRegisterFromProfile(
+      "google",
+      profile({ firstName: `OA${rightToLeftOverride}uth` })
+    );
+
+    const persisted = await db.query.users.findFirst({
+      where: eq(users.id, result.user.id),
+    });
+
+    expect(persisted?.firstName).toBe("OAuth");
+  });
+
   test("creates a new user + provider link + account + owner membership when the email is unseen and verified by the IdP", async () => {
     if (!(await requireDb())) {
       return;

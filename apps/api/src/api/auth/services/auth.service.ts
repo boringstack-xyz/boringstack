@@ -9,12 +9,14 @@ import { env } from "../../../config/env";
 import { logger } from "../../../config/logger";
 import { AUDIT_ACTIONS, auditLogService } from "../../../lib/audit-log";
 import {
+  isValidEmail,
   maskEmailForLogging,
   normalizeEmail,
   sendTemplate,
 } from "../../../lib/email";
 import { ApiErrors, getErrorMessage } from "../../../lib/errors";
 import { passwordService } from "../../../lib/password";
+import { sanitizeText } from "../../../lib/text";
 import { generateOpaqueToken, hashOpaqueToken } from "../../../lib/tokens";
 import {
   EMAIL_PROVIDER_KEY,
@@ -46,6 +48,14 @@ import { nowMs } from "../../../lib/time/now";
 export class AuthService {
   async register(data: IRegisterInput): Promise<IPendingRegistration> {
     const email = normalizeEmail(data.email);
+
+    /*
+     * The route validated the address as typed. Canonicalizing removes
+     * invisible characters, so check again what will be stored.
+     */
+    if (!isValidEmail(email)) {
+      throw ApiErrors.invalidInput("Enter a valid email address", "email");
+    }
 
     const existing = await db.query.users.findFirst({
       where: eq(users.email, email),
@@ -102,8 +112,8 @@ export class AuthService {
         .insert(users)
         .values({
           email,
-          firstName: data.firstName ?? "",
-          lastName: data.lastName ?? "",
+          firstName: sanitizeText(data.firstName ?? ""),
+          lastName: sanitizeText(data.lastName ?? ""),
         })
         .returning();
 

@@ -6,6 +6,7 @@ import { env } from "../../config/env";
 import { resolveAccountFeatures } from "../../lib/acl/resolve-account-features";
 import { AUDIT_ACTIONS, auditLogService } from "../../lib/audit-log";
 import { ApiErrors } from "../../lib/errors";
+import { sanitizeText } from "../../lib/text";
 import { now } from "../../lib/time/now";
 import { accountsService } from "../accounts";
 import { oauthAuthService } from "../auth/services";
@@ -124,7 +125,16 @@ export class UsersService {
   ): Promise<IPublicUserProfile> {
     const [updated] = await db
       .update(users)
-      .set({ ...data, updatedAt: now() })
+      .set({
+        ...data,
+        ...(data.firstName === undefined
+          ? {}
+          : { firstName: sanitizeText(data.firstName) }),
+        ...(data.lastName === undefined
+          ? {}
+          : { lastName: sanitizeText(data.lastName) }),
+        updatedAt: now(),
+      })
       .where(eq(users.id, userId))
       .returning();
 
