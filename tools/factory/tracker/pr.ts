@@ -18,10 +18,44 @@ import { riskOf } from "../record/verification.utils";
 
 const USAGE = "usage: bun run factory pr <branch> [--dry-run]";
 
+/** Branches the agent lanes open; agent-review and agent-merge act on them. */
+const AGENT_PREFIX = "agent/";
+
+/** Why this branch cannot head a pull request opened here, if it cannot. */
+const refusalOf = (
+  branch: string,
+  issueId: string | undefined
+): string | undefined => {
+  if (FACTORY_CONFIG.protectedBranches.some((name) => name === branch)) {
+    return `${branch} is a protected branch; a pull request needs a branch of its own`;
+  }
+
+  return issueId === undefined && branch.startsWith(AGENT_PREFIX)
+    ? `${branch} is an agent branch with no issue; the agent lanes open their own pull requests`
+    : undefined;
+};
+
+/** The line that ties the pull request to its issue. */
+const referenceOf = (
+  trackerName: string,
+  issueId: string,
+  url: string | undefined
+): string =>
+  trackerName === "github" ? `Closes #${issueId}` : `Linear: ${url ?? issueId}`;
+
 /*
  * `factory pr <branch>`: opens the branch's pull request, or updates the one
  * that exists. Draft until its verification record is complete. Never merges: agent-merge.yml
  * decides by risk after the independent review.
+ *
+ * A `factory/<issue>` branch takes its title from the issue and links to it.
+ * Any other branch has no issue to read: its title is its newest commit's
+ * subject as written, which must already be a conventional commit, and the
+ * body carries no issue line. The record is required either way.
+ *
+ * An `agent/` branch is refused: those pull requests are reviewed against
+ * their issue and can merge without a person, so one with no issue would be
+ * approved against nothing.
  */
 export const prWith =
   (deps: ITrackerDeps) =>
@@ -38,9 +72,10 @@ export const prWith =
       }
 
       const issueId = issueOfBranch(branch);
+      const refusal = refusalOf(branch, issueId);
 
-      if (issueId === undefined) {
-        return failed(`${branch} is not a factory branch (factory/<issue>)`);
+      if (refusal !== undefined) {
+        return failed(refusal);
       }
 
       if (!isPushed(context, branch)) {
@@ -57,12 +92,19 @@ export const prWith =
         );
       }
 
-      const { issue, note } = await readIssue(tracker, issueId, dryRun);
-      const title = conventionalTitle({
-        issueTitle: issue?.title ?? "",
-        labels: issue?.labels ?? [],
-        fallback: newestSubject(context, branch) ?? branch,
-      });
+      const { issue, note } =
+        issueId === undefined
+          ? { issue: undefined, note: undefined }
+          : await readIssue(tracker, issueId, dryRun);
+      const subject = newestSubject(context, branch) ?? branch;
+      const title =
+        issueId === undefined
+          ? subject.trim()
+          : conventionalTitle({
+              issueTitle: issue?.title ?? "",
+              labels: issue?.labels ?? [],
+              fallback: subject,
+            });
       const titleCheck = deps.run(
         "bash",
         ["scripts/ci/check-commit-title.sh", title],
@@ -79,9 +121,9 @@ export const prWith =
       const problems = recordProblems(context, branch);
       const draft = problems.length > 0;
       const reference =
-        tracker.name === "github"
-          ? `Closes #${issueId}`
-          : `Linear: ${issue?.url ?? issueId}`;
+        issueId === undefined
+          ? undefined
+          : referenceOf(tracker.name, issueId, issue?.url);
       const risk = riskOf(record);
       const body = prBody({
         risk,

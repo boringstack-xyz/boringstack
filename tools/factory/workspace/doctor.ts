@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createServer } from "node:net";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { IFactoryCommand } from "../command.types";
@@ -17,6 +17,8 @@ import {
   freeBytesFromDf,
   freeDiskCheck,
   nodeCheck,
+  PLAYWRIGHT_BROWSER,
+  playwrightCheck,
   requiredNode,
   type ICheck,
 } from "./doctor.utils";
@@ -32,6 +34,31 @@ const run = (command: string, args: readonly string[]): string | undefined => {
   });
 
   return result.status === 0 ? result.stdout.trim() : undefined;
+};
+
+/**
+ * What the UI's installed Playwright would download, without downloading it.
+ * Only the installed binary is asked: a package runner would fetch the newest
+ * Playwright when none is installed and report that version's folders.
+ */
+const playwrightDryRun = (roots: readonly string[]): string | undefined => {
+  const ui = roots
+    .map((root) => join(root, "apps", "ui"))
+    .find((folder) =>
+      existsSync(join(folder, "node_modules", ".bin", "playwright"))
+    );
+
+  if (ui === undefined) {
+    return undefined;
+  }
+
+  const result = spawnSync(
+    join(ui, "node_modules", ".bin", "playwright"),
+    ["install", "--dry-run", PLAYWRIGHT_BROWSER],
+    { cwd: ui, encoding: "utf8", timeout: 30_000 }
+  );
+
+  return result.status === 0 ? result.stdout : undefined;
 };
 
 /** Reads `engines.node` of a package.json, undefined when absent. */
@@ -205,6 +232,12 @@ export const doctorCommand: IFactoryCommand = {
             detail: "git worktree list failed",
             fix: "update git (worktrees need git 2.5 or later)",
           }
+    );
+    checks.push(
+      playwrightCheck(
+        playwrightDryRun([context.root, runtime.main]),
+        existsSync
+      )
     );
     checks.push(sharedWritable(runtime.shared));
     checks.push(await slotPortChecks(runtime.shared));

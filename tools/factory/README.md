@@ -41,6 +41,10 @@ outcome object instead of the one-line summary.
    request: draft until the record is complete, Risk on the first line, the
    record as the body. The independent review names its risk; an agent merges
    low and medium once merge-gate passes, a person merges high.
+   A branch that is not `factory/<issue>` works too: the title is its newest
+   commit's subject, which must already be a conventional commit, and the body
+   has no issue line. The record is still required. An `agent/` branch is
+   refused; the lanes open their own pull requests.
 9. **Tear down.** `factory down -v` and `factory workspace remove` refuse while
    work is uncommitted or unpushed. `factory sweep` (hourly on a shared box)
    removes stacks whose checkout is gone.
