@@ -7,6 +7,7 @@ import {
   freeBytesFromDf,
   freeDiskCheck,
   nodeCheck,
+  playwrightCheck,
   requiredNode,
   compareVersions,
 } from "./doctor.utils";
@@ -111,6 +112,34 @@ describe("doctor checks", () => {
     expect(check.fix).toContain("24.0.0");
     expect(nodeCheck("24.1.0", "24.0.0", []).ok).toBe(true);
     expect(compareVersions([22, 23, 4], [22, 23, 1])).toBe(1);
+  });
+
+  test("the Playwright browser must be on disk at the version the installed Playwright asks for", () => {
+    const dryRun = [
+      "Chrome Headless Shell 159.0 (playwright chromium-headless-shell v1255)",
+      "  Install location:    /cache/chromium_headless_shell-1255",
+      "  Download url:        https://example.invalid/shell.zip",
+      "",
+      "FFmpeg (playwright ffmpeg v1013)",
+      "  Install location:    /cache/ffmpeg-1013",
+    ].join("\n");
+    const present = playwrightCheck(dryRun, () => true);
+    const stale = playwrightCheck(
+      dryRun,
+      (path) => path === "/cache/ffmpeg-1013"
+    );
+
+    expect(present.ok).toBe(true);
+    expect(stale.ok).toBe(false);
+    expect(stale.detail).toContain("/cache/chromium_headless_shell-1255");
+    expect(stale.detail).not.toContain("ffmpeg");
+    expect(stale.fix).toContain("playwright install chromium-headless-shell");
+  });
+
+  test("Playwright that cannot be asked, or names no browser, fails with the install step", () => {
+    expect(playwrightCheck(undefined, () => true).ok).toBe(false);
+    expect(playwrightCheck("nothing useful", () => true).ok).toBe(false);
+    expect(playwrightCheck(undefined, () => true).fix).toContain("bun install");
   });
 
   test("bun must match the repo's pin exactly", () => {

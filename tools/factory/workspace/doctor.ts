@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createServer } from "node:net";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { IFactoryCommand } from "../command.types";
@@ -17,6 +17,8 @@ import {
   freeBytesFromDf,
   freeDiskCheck,
   nodeCheck,
+  PLAYWRIGHT_BROWSER,
+  playwrightCheck,
   requiredNode,
   type ICheck,
 } from "./doctor.utils";
@@ -32,6 +34,17 @@ const run = (command: string, args: readonly string[]): string | undefined => {
   });
 
   return result.status === 0 ? result.stdout.trim() : undefined;
+};
+
+/** What the UI's installed Playwright would download, without downloading it. */
+const playwrightDryRun = (root: string): string | undefined => {
+  const result = spawnSync(
+    process.execPath,
+    ["x", "playwright", "install", "--dry-run", PLAYWRIGHT_BROWSER],
+    { cwd: join(root, "apps", "ui"), encoding: "utf8", timeout: 30_000 }
+  );
+
+  return result.status === 0 ? result.stdout : undefined;
 };
 
 /** Reads `engines.node` of a package.json, undefined when absent. */
@@ -206,6 +219,7 @@ export const doctorCommand: IFactoryCommand = {
             fix: "update git (worktrees need git 2.5 or later)",
           }
     );
+    checks.push(playwrightCheck(playwrightDryRun(runtime.main), existsSync));
     checks.push(sharedWritable(runtime.shared));
     checks.push(await slotPortChecks(runtime.shared));
 

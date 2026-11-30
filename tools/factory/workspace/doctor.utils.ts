@@ -154,3 +154,44 @@ export const composeCheck = (version: string | undefined): ICheck => {
         fix: "install Docker Compose v2.24 or later (the Docker Desktop or Compose plugin update)",
       };
 };
+
+/** The browser `factory verify` drives; matches `--project=chromium` in tools/agent. */
+export const PLAYWRIGHT_BROWSER = "chromium-headless-shell";
+
+const INSTALL_LOCATION = /^\s*Install location:\s+(.+)$/gmu;
+
+/**
+ * Reads `playwright install --dry-run <browser>`: every folder the installed
+ * Playwright expects must exist. A Playwright upgrade moves the folder, so a
+ * browser downloaded for the previous version does not count, and without it
+ * every browser test fails before it starts.
+ */
+export const playwrightCheck = (
+  dryRun: string | undefined,
+  exists: (path: string) => boolean
+): ICheck => {
+  const name = "playwright browser";
+  const locations = [...(dryRun ?? "").matchAll(INSTALL_LOCATION)].flatMap(
+    (match) => (match[1] === undefined ? [] : [match[1].trim()])
+  );
+
+  if (locations.length === 0) {
+    return {
+      name,
+      ok: false,
+      detail: "could not ask Playwright which browser it needs",
+      fix: "run bun install in apps/ui, then run doctor again",
+    };
+  }
+
+  const missing = locations.filter((location) => !exists(location));
+
+  return missing.length === 0
+    ? { name, ok: true, detail: `${PLAYWRIGHT_BROWSER} is installed` }
+    : {
+        name,
+        ok: false,
+        detail: `not downloaded: ${missing.join(", ")}`,
+        fix: `download it: (cd apps/ui && bunx playwright install ${PLAYWRIGHT_BROWSER}), then run doctor again`,
+      };
+};

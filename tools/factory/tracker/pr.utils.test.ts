@@ -54,6 +54,21 @@ describe("conventionalTitle", () => {
 });
 
 describe("prBody", () => {
+  test("a branch without an issue has no issue line: Risk, then the record", () => {
+    const body = prBody({
+      risk: "low",
+      reason: "docs",
+      reference: undefined,
+      record: completeRecord({ branch: "fix/typo", commit: "abc1234" }),
+      problems: [],
+    });
+    const lines = body.split("\n");
+
+    expect(lines[0]).toBe("**Risk: low** (docs)");
+    expect(lines[2]).toBe("## Verification");
+    expect(body).not.toContain("Closes");
+  });
+
   test("Risk on the first line, the issue link, then the record demoted under Verification", () => {
     const body = prBody({
       risk: "ui",

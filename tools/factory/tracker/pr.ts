@@ -18,10 +18,22 @@ import { riskOf } from "../record/verification.utils";
 
 const USAGE = "usage: bun run factory pr <branch> [--dry-run]";
 
+/** The line that ties the pull request to its issue. */
+const referenceOf = (
+  trackerName: string,
+  issueId: string,
+  url: string | undefined
+): string =>
+  trackerName === "github" ? `Closes #${issueId}` : `Linear: ${url ?? issueId}`;
+
 /*
  * `factory pr <branch>`: opens the branch's pull request, or updates the one
  * that exists. Draft until its verification record is complete. Never merges: agent-merge.yml
  * decides by risk after the independent review.
+ *
+ * A `factory/<issue>` branch takes its title from the issue and links to it.
+ * Any other branch has no issue to read: its title is its newest commit's
+ * subject, and the body carries no issue line. The record is required either way.
  */
 export const prWith =
   (deps: ITrackerDeps) =>
@@ -37,11 +49,13 @@ export const prWith =
         return failed(USAGE);
       }
 
-      const issueId = issueOfBranch(branch);
-
-      if (issueId === undefined) {
-        return failed(`${branch} is not a factory branch (factory/<issue>)`);
+      if (FACTORY_CONFIG.protectedBranches.some((name) => name === branch)) {
+        return failed(
+          `${branch} is a protected branch; a pull request needs a branch of its own`
+        );
       }
+
+      const issueId = issueOfBranch(branch);
 
       if (!isPushed(context, branch)) {
         return blocked(
@@ -57,7 +71,10 @@ export const prWith =
         );
       }
 
-      const { issue, note } = await readIssue(tracker, issueId, dryRun);
+      const { issue, note } =
+        issueId === undefined
+          ? { issue: undefined, note: undefined }
+          : await readIssue(tracker, issueId, dryRun);
       const title = conventionalTitle({
         issueTitle: issue?.title ?? "",
         labels: issue?.labels ?? [],
@@ -79,9 +96,9 @@ export const prWith =
       const problems = recordProblems(context, branch);
       const draft = problems.length > 0;
       const reference =
-        tracker.name === "github"
-          ? `Closes #${issueId}`
-          : `Linear: ${issue?.url ?? issueId}`;
+        issueId === undefined
+          ? undefined
+          : referenceOf(tracker.name, issueId, issue?.url);
       const risk = riskOf(record);
       const body = prBody({
         risk,

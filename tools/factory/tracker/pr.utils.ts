@@ -82,13 +82,13 @@ const demote = (text: string): string =>
     .join("\n");
 
 /**
- * The PR body: Risk on the first line, then the link to the issue, then the
- * record. A draft says why it is one.
+ * The PR body: Risk on the first line, then the link to the issue when the
+ * branch has one, then the record. A draft says why it is one.
  */
 export const prBody = (input: {
   readonly risk: string | undefined;
   readonly reason: string;
-  readonly reference: string;
+  readonly reference: string | undefined;
   readonly record: string;
   readonly problems: readonly string[];
 }): string => {
@@ -100,8 +100,7 @@ export const prBody = (input: {
   return [
     risk,
     "",
-    input.reference,
-    "",
+    ...(input.reference === undefined ? [] : [input.reference, ""]),
     ...(input.problems.length > 0
       ? [
           "Draft: the verification record is not complete yet:",
