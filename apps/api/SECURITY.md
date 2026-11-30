@@ -3,6 +3,21 @@
 Defense-in-depth defaults are baked in — this doc lists what's enforced
 and the production checklist.
 
+The principles behind these controls (defense in depth, deny by default,
+fail closed, no input is trusted, encode on output, least privilege and the
+rest) are stated in the root [`AGENTS.md`](../../AGENTS.md).
+
+## Input handling
+
+- Every route carries a TypeBox schema. It proves shape and bounds, nothing
+  more.
+- `src/lib/text` cleans content. `sanitizeText` (free text) composes to NFC
+  and removes lone surrogates, control characters and bidirectional
+  overrides. `canonicalizeIdentifier` (emails, slugs, handles) folds
+  look-alike characters with NFKC and removes every invisible character.
+- `normalizeEmail` canonicalizes before lowercasing, so a fullwidth or
+  zero-width variant of an address resolves to the same account.
+
 ## Enforced at boot
 
 - `src/config/env/` validates every var. Process refuses to start if

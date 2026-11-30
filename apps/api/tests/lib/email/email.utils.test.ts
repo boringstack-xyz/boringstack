@@ -223,4 +223,20 @@ describe("normalizeEmail", () => {
   test("handles whitespace-only string", () => {
     expect(normalizeEmail("   ")).toBe("");
   });
+
+  test("folds look-alike characters so they cannot pass as a second address", () => {
+    const fullwidthA = String.fromCharCode(0xff41);
+
+    expect(normalizeEmail(`${fullwidthA}dmin@example.com`)).toBe(
+      "admin@example.com"
+    );
+  });
+
+  test("removes invisible characters", () => {
+    const zeroWidthSpace = String.fromCharCode(0x200b);
+
+    expect(normalizeEmail(`ad${zeroWidthSpace}min@example.com`)).toBe(
+      "admin@example.com"
+    );
+  });
 });

@@ -186,6 +186,26 @@ app's `check`, tests for changed UI files); `FULL_PREPUSH=1 git push` runs all o
 
 After changing anything cross-cutting: `bun run regen` then `bun run check`.
 
+## Security principles
+
+The invariants above are specific rules. These principles are the reasoning behind
+them; apply them wherever no rule exists yet.
+
+| Principle                       | What it means here                                                                                                                                                                                                                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Defensive programming           | Assume the call fails and the value is absent. Typed errors only, multi-step writes in one transaction, config validated at boot.                                                                                                                                                                 |
+| Defense in depth                | No control is the only one. Keep the check in the service even when the route, the proxy or the UI already checks.                                                                                                                                                                                |
+| Validate, then sanitize         | Bound every field in the route schema (`maxLength`, `format`, enums) and reject bad input rather than repair it. For what you must accept, clean what you store: `sanitizeText` for text a person typed, `canonicalizeIdentifier` for anything compared for identity (`apps/api/src/lib/text`).   |
+| Least privilege                 | Grant the smallest scope that works, for workflow permissions, containers, database roles and secret-manager tokens. Widen with a written reason.                                                                                                                                                 |
+| No input is trusted             | Bodies, headers, webhooks, OAuth profiles, files, queue payloads and model output are hostile until checked. The right shape is not the right value: a string can carry look-alike characters, invisible characters or another encoding. Input never becomes trusted, only validated for one use. |
+| Deny by default                 | Authorization runs on every request, on the server, against the database: `requireAbility(...)` on the route, `accountId` in the query. What the client sent decides nothing.                                                                                                                     |
+| Encode on output                | Cleaning input does not stop injection; encoding at the point of use does. Parameterized SQL, escaped HTML, and no shell command, URL or query built by joining strings.                                                                                                                          |
+| Fail closed                     | When a check errors or cannot run, the answer is no. An exception needs a written reason.                                                                                                                                                                                                         |
+| Dependencies are input too      | Packages, GitHub Actions and container images are someone else's code. Exact pins, a 7-day quarantine, actions pinned by SHA. Fix a vulnerable dependency; do not suppress the alert.                                                                                                             |
+| Leave a trail, leak nothing     | Every mutation records an audit event. Logs and audit metadata never carry PII, tokens or secrets.                                                                                                                                                                                                |
+| Use the stack's crypto and auth | Passwords, tokens, JWTs and sessions go through the stack's own modules. Do not hand-roll hashing, comparison or session logic.                                                                                                                                                                   |
+| Secrets stay out of files       | Production secrets come from a secret manager at process start, never from a plaintext `.env` on the host and never from git. See <https://boringstack.xyz/infra/secrets/>.                                                                                                                       |
+
 ## Build an issue through the factory
 
 For a change that starts from an issue, use the factory rather than an ad hoc branch. Its

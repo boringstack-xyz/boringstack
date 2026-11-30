@@ -15,6 +15,7 @@ import {
 } from "../../../lib/email";
 import { ApiErrors, getErrorMessage } from "../../../lib/errors";
 import { passwordService } from "../../../lib/password";
+import { sanitizeText } from "../../../lib/text";
 import { generateOpaqueToken, hashOpaqueToken } from "../../../lib/tokens";
 import {
   EMAIL_PROVIDER_KEY,
@@ -102,8 +103,8 @@ export class AuthService {
         .insert(users)
         .values({
           email,
-          firstName: data.firstName ?? "",
-          lastName: data.lastName ?? "",
+          firstName: sanitizeText(data.firstName ?? ""),
+          lastName: sanitizeText(data.lastName ?? ""),
         })
         .returning();
 
