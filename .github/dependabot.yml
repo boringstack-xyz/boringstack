@@ -104,6 +104,16 @@ updates:
       # shrinks the bundle).
       - dependency-name: "i18next"
         versions: [">= 27.2.1, < 28"]
+      # @tanstack/react-query 5.108.3 grows the initial-route bundle by ~4 B
+      # gzip, which pushes it past the 270 kB budget in .size-limit.json
+      # (270004 B vs 270000 B; 5.108.1 measures 269.98 kB). The budget must not
+      # be raised, so stay on 5.108.1. The devtools package is pinned to the
+      # same version as react-query. Try again on 2027-01-15 (or sooner if a
+      # release shrinks the bundle).
+      - dependency-name: "@tanstack/react-query"
+        versions: [">= 5.108.3, < 6"]
+      - dependency-name: "@tanstack/react-query-devtools"
+        versions: [">= 5.108.3, < 6"]
 
   - package-ecosystem: bun
     directory: /apps/docs
