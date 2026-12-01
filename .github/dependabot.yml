@@ -114,6 +114,13 @@ updates:
         versions: [">= 5.108.3, < 6"]
       - dependency-name: "@tanstack/react-query-devtools"
         versions: [">= 5.108.3, < 6"]
+      # react-helmet-async 3.2.0 grows the initial-route bundle by ~300 B gzip,
+      # which pushes it past the 270 kB budget in .size-limit.json (270.28 kB
+      # vs 270 kB; 3.1.0 measures 269.98 kB). The budget must not be raised, so
+      # stay on 3.1.0. Try again on 2027-01-15 (or sooner if a release shrinks
+      # the bundle).
+      - dependency-name: "react-helmet-async"
+        versions: [">= 3.2.0, < 4"]
 
   - package-ecosystem: bun
     directory: /apps/docs
