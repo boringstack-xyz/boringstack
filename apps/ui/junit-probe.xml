@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="15" failures="0" errors="0" time="0.04626876">
+    <testsuite name="src/lib/theme/theme.utils.test.ts" timestamp="2026-12-01T11:46:34.725Z" hostname="runnervm0j63q" tests="11" failures="0" errors="0" skipped="0" time="0.015910226">
+        <testcase classname="src/lib/theme/theme.utils.test.ts" name="isThemeName &gt; accepts &apos;light&apos; and &apos;dark&apos;" time="0.003230282">
+        </testcase>
+        <testcase classname="src/lib/theme/theme.utils.test.ts" name="isThemeName &gt; rejects anything else" time="0.002222495">
+        </testcase>
+        <testcase classname="src/lib/theme/theme.utils.test.ts" name="readStoredTheme &gt; returns the stored theme name when valid" time="0.001142149">
+        </testcase>
+        <testcase classname="src/lib/theme/theme.utils.test.ts" name="readStoredTheme &gt; returns null when nothing is stored" time="0.000670497">
+        </testcase>
+        <testcase classname="src/lib/theme/theme.utils.test.ts" name="readStoredTheme &gt; returns null when the stored value is not a theme name" time="0.000417297">
+        </testcase>
+        <testcase classname="src/lib/theme/theme.utils.test.ts" name="readSystemPreference &gt; returns &apos;dark&apos; when prefers-color-scheme: dark matches" time="0.0009974">
+        </testcase>
+        <testcase classname="src/lib/theme/theme.utils.test.ts" name="readSystemPreference &gt; returns &apos;light&apos; when prefers-color-scheme: dark does not match" time="0.000426022">
+        </testcase>
+        <testcase classname="src/lib/theme/theme.utils.test.ts" name="resolveInitialTheme &gt; prefers the stored value over the system preference" time="0.000679281">
+        </testcase>
+        <testcase classname="src/lib/theme/theme.utils.test.ts" name="resolveInitialTheme &gt; falls back to the system preference when nothing is stored" time="0.000762218">
+        </testcase>
+        <testcase classname="src/lib/theme/theme.utils.test.ts" name="applyTheme &gt; writes data-theme on the document element" time="0.00193354">
+        </testcase>
+        <testcase classname="src/lib/theme/theme.utils.test.ts" name="applyTheme &gt; overwrites a previous theme value" time="0.000559184">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/lib/theme/useTheme.test.ts" timestamp="2026-12-01T11:46:34.727Z" hostname="runnervm0j63q" tests="4" failures="0" errors="0" skipped="0" time="0.030358534">
+        <testcase classname="src/lib/theme/useTheme.test.ts" name="useTheme &gt; initialises from the stored theme" time="0.017228688">
+        </testcase>
+        <testcase classname="src/lib/theme/useTheme.test.ts" name="useTheme &gt; falls back to the system preference when nothing is stored" time="0.003432306">
+        </testcase>
+        <testcase classname="src/lib/theme/useTheme.test.ts" name="useTheme &gt; setTheme persists the choice and applies it to the document" time="0.004039588">
+        </testcase>
+        <testcase classname="src/lib/theme/useTheme.test.ts" name="useTheme &gt; toggle flips between light and dark" time="0.002794949">
+        </testcase>
+    </testsuite>
+</testsuites>
