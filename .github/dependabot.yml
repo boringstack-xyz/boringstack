@@ -322,6 +322,12 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "mcr.microsoft.com/playwright"
         update-types: ["version-update:semver-major"]
+      # The image must match @playwright/test in apps/ui (1.65.1). 1.65.2 of
+      # @playwright/test is younger than the 7-day minimum-release-age, so it
+      # cannot be installed yet and the isolation check fails on the mismatch.
+      # Try again on or after 2026-12-09, bumping both together.
+      - dependency-name: "mcr.microsoft.com/playwright"
+        versions: ["1.65.2"]
 
   - package-ecosystem: terraform
     directory: /infra/bootstrap
