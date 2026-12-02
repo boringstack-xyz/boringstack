@@ -326,8 +326,10 @@ updates:
       # @playwright/test is younger than the 7-day minimum-release-age, so it
       # cannot be installed yet and the isolation check fails on the mismatch.
       # Try again on or after 2026-12-09, bumping both together.
+      # A bare "1.65.2" did not match the v1.65.2-noble tag (PR #638 was still
+      # opened), so the entry is a range.
       - dependency-name: "mcr.microsoft.com/playwright"
-        versions: ["1.65.2"]
+        versions: [">= 1.65.2, < 1.66"]
 
   - package-ecosystem: terraform
     directory: /infra/bootstrap
