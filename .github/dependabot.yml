@@ -330,6 +330,12 @@ updates:
       # opened), so the entry is a range.
       - dependency-name: "mcr.microsoft.com/playwright"
         versions: [">= 1.65.2, < 1.66"]
+      # The range above still did not match the v1.65.2-noble tag (PRs #639 and
+      # #641 were opened anyway and failed the isolation check), so also hold
+      # patch updates of the image. Remove this entry and the range on or after
+      # 2026-12-09, when @playwright/test and the image can bump together.
+      - dependency-name: "mcr.microsoft.com/playwright"
+        update-types: ["version-update:semver-patch"]
 
   - package-ecosystem: terraform
     directory: /infra/bootstrap
