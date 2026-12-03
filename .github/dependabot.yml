@@ -336,6 +336,11 @@ updates:
       # 2026-12-09, when @playwright/test and the image can bump together.
       - dependency-name: "mcr.microsoft.com/playwright"
         update-types: ["version-update:semver-patch"]
+      # PR #649 (v1.65.2-noble) was opened despite both entries above and failed
+      # the isolation check on the same mismatch, so also name the tag exactly.
+      # Remove this entry too on or after 2026-12-09.
+      - dependency-name: "mcr.microsoft.com/playwright"
+        versions: ["v1.65.2-noble"]
 
   - package-ecosystem: terraform
     directory: /infra/bootstrap
