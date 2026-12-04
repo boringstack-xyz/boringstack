@@ -341,6 +341,11 @@ updates:
       # Remove this entry too on or after 2026-12-09.
       - dependency-name: "mcr.microsoft.com/playwright"
         versions: ["v1.65.2-noble"]
+      # PR #654 (v1.65.2-noble again) failed the isolation check on the same
+      # mismatch with every entry above in place, so also use the wildcard form
+      # for the whole 1.65 line. Remove this entry too on or after 2026-12-09.
+      - dependency-name: "mcr.microsoft.com/playwright"
+        versions: ["1.65.x"]
 
   - package-ecosystem: terraform
     directory: /infra/bootstrap
