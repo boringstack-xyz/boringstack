@@ -85,6 +85,12 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "vite"
         update-types: ["version-update:semver-major"]
+      # vite 8.4.0 grows the initial-route chunk by ~40 B gzipped (270.02 kB
+      # against the 270 kB size-limit budget), which fails size:check. The
+      # budget must not be raised. Stay on 8.3.8 and try again on 2027-01-15,
+      # or sooner if a later 8.4.x shrinks the chunk back under budget.
+      - dependency-name: "vite"
+        versions: [">=8.4.0 <8.5.0"]
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
       - dependency-name: "tailwindcss"
