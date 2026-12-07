@@ -346,6 +346,14 @@ updates:
       # for the whole 1.65 line. Remove this entry too on or after 2026-12-09.
       - dependency-name: "mcr.microsoft.com/playwright"
         versions: ["1.65.x"]
+      # PR #665 (v1.65.2-noble) failed the isolation check again: the image
+      # must match @playwright/test 1.65.1 and 1.65.2 is still inside the 7-day
+      # minimum-release-age. Also name the image without the registry host in
+      # case Dependabot reports it that way. Try again on or after 2026-12-09,
+      # bumping @playwright/test and the image together, then remove every
+      # playwright entry above and this one.
+      - dependency-name: "playwright"
+        versions: [">= 1.65.2, < 1.66"]
 
   - package-ecosystem: terraform
     directory: /infra/bootstrap
