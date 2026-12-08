@@ -354,6 +354,13 @@ updates:
       # playwright entry above and this one.
       - dependency-name: "playwright"
         versions: [">= 1.65.2, < 1.66"]
+      # PR #679 (v1.65.2-noble, new digest) failed the isolation check on the
+      # same mismatch: the image must match @playwright/test 1.65.1 in apps/ui,
+      # and 1.65.2 is inside the 7-day minimum-release-age. Try again on or
+      # after 2026-12-09, bumping @playwright/test and the image together, then
+      # remove all playwright entries.
+      - dependency-name: "mcr.microsoft.com/playwright"
+        versions: ["v1.65.2-noble", ">= 1.65.2, < 1.66"]
 
   - package-ecosystem: terraform
     directory: /infra/bootstrap
