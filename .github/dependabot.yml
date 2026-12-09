@@ -361,6 +361,14 @@ updates:
       # remove all playwright entries.
       - dependency-name: "mcr.microsoft.com/playwright"
         versions: ["v1.65.2-noble", ">= 1.65.2, < 1.66"]
+      # PR #685 (v1.65.2-noble, digest sha256:d25b33f3...) failed the isolation
+      # check on the same mismatch: the image must match @playwright/test 1.65.1
+      # in apps/ui. The image was put back to v1.65.1-noble. Try again on or
+      # after 2026-12-16, but only by bumping @playwright/test (package.json and
+      # bun.lock, once past the 7-day minimum-release-age) and the image in one
+      # change; then remove all playwright entries.
+      - dependency-name: "mcr.microsoft.com/playwright"
+        versions: ["v1.65.2-noble", ">= 1.65.2, < 1.66", "1.65.x"]
 
   - package-ecosystem: terraform
     directory: /infra/bootstrap
