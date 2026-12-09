@@ -9,14 +9,11 @@ const config: StorybookConfig = {
   },
   typescript: {
     /*
-     * `react-docgen` (the non-TS variant) is faster, doesn't try to resolve
-     * package.json for transitive deps (`radix-ui` etc.), and doesn't require
-     * .storybook/preview.tsx to be in the active TS project. We lose some
-     * prop-type richness in the Controls addon, but in exchange the build
-     * is noise-free and ~30% faster.
+     * Storybook 11 removed builder docgen (`reactDocgen`); prop docs now come
+     * from the docgen server, which uses the TypeScript compiler API. Keep
+     * `check: false` so the build stays free of a second type-check pass.
      */
-    check: false,
-    reactDocgen: "react-docgen"
+    check: false
   },
   docs: {
     defaultName: "Docs"
