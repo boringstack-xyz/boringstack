@@ -83,8 +83,13 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "react-dom"
         update-types: ["version-update:semver-major"]
+      # Also ignores vite 8.4.x: it grows the initial-route bundle by ~40 B
+      # gzipped (270.02 kB vs the 270 kB budget in .size-limit.json; 8.3.8
+      # gives 269.98 kB), and the budget must not be raised. Try again on or
+      # after 2027-01-12, ideally once the bundle has headroom.
       - dependency-name: "vite"
         update-types: ["version-update:semver-major"]
+        versions: [">=8.4.0 <8.5.0"]
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
       - dependency-name: "tailwindcss"
