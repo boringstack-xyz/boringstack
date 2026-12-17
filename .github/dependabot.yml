@@ -85,6 +85,11 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "vite"
         update-types: ["version-update:semver-major"]
+      # vite 8.4.x grows the "Initial route" bundle past its 270 kB gzip
+      # budget (270.02 kB with 8.4.2; 8.3.8 is 269.98 kB) and the budget must
+      # not be raised. Try again on 2027-01-17 with a newer 8.x.
+      - dependency-name: "vite"
+        versions: [">=8.4.0 <9.0.0"]
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
       - dependency-name: "tailwindcss"

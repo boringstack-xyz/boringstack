@@ -9,14 +9,10 @@ const config: StorybookConfig = {
   },
   typescript: {
     /*
-     * `react-docgen` (the non-TS variant) is faster, doesn't try to resolve
-     * package.json for transitive deps (`radix-ui` etc.), and doesn't require
-     * .storybook/preview.tsx to be in the active TS project. We lose some
-     * prop-type richness in the Controls addon, but in exchange the build
-     * is noise-free and ~30% faster.
+     * Skip the TypeScript check during Storybook builds: it is noise-free
+     * and faster, and stories are type-checked by `bun run typecheck`.
      */
-    check: false,
-    reactDocgen: "react-docgen"
+    check: false
   },
   docs: {
     defaultName: "Docs"
