@@ -33,7 +33,7 @@ ENV SITE_URL=$SITE_URL \
     ANALYTICS_WEBSITE_ID=$ANALYTICS_WEBSITE_ID
 RUN bun run build && bun run render:nginx
 
-FROM nginx:1.31-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae AS production
+FROM nginx:1.31-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8 AS production
 RUN addgroup -g 1001 -S app \
  && adduser -S app -u 1001 -G app
 COPY --from=build /app/.build/nginx.conf /etc/nginx/nginx.conf
