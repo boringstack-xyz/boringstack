@@ -36,21 +36,21 @@
     "@size-limit/file": "14.3.0",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.0",
-    "eslint": "10.15.0",
-    "eslint-config-prettier": "10.1.8",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.2.0",
     "eslint-plugin-react": "7.37.5",
     "eslint-plugin-react-hooks": "7.1.1",
-    "jsdom": "31.0.1",
-    "prettier": "3.10.1",
+    "jsdom": "31.2.0",
+    "prettier": "3.10.2",
     "size-limit": "14.3.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0",
+    "typescript-eslint": "8.75.0",
     "typescript-native": "npm:typescript@7.0.2",
-    "vite": "8.4.0",
+    "vite": "8.4.2",
     "vitest": "5.1.2"
   },
   "overrides": {
@@ -82,7 +82,8 @@
     "fast-uri": "3.1.9",
     "yaml": "2.9.1",
     "glob": "14.0.6",
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "cross-spawn": "7.1.2"
   },
   "//overrides": {
     "_": "Why these transitive deps are pinned. Dev tooling only — lighthouse/lhci and http-server pull the vulnerable ranges; production output is a static bundle. Astro-only build deps (e.g. devalue, GHSA-77vg-94rm-hx3p) are pinned in apps/docs, not here — the Vite toolchain does not pull them.",
@@ -114,6 +115,7 @@
     "esbuild": "Pin patched esbuild (GHSA-67mh-4wv8-2f99, dev-server request forgery). drizzle-kit's @esbuild-kit loader asks for 0.18.x, which is vulnerable; 0.25.0 patches it. Dev tooling only.",
     "launch-editor": "Pin patched launch-editor (GHSA-587h-7wmj-h5pm, GHSA-698v-4r3x-3vcv, GHSA-r825-w8mm-5pxw). 2.14.1 is vulnerable; 2.14.2 patches it. Dev-server tooling only.",
     "fast-uri": "Pin patched fast-uri (GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr, GHSA-333x-w4r6-6crp, GHSA-xhq7-xmqj-769h). 3.1.8 is vulnerable; 3.1.9 patches them. Transitive via ajv in build tooling.",
-    "yaml": "Pin patched yaml (GHSA-48c2-rrv3-qjmp). 2.0.0 to 2.8.2 are vulnerable; 2.8.3 patches it. A lint plugin pins 2.4.1 exactly; config loading at build and lint time only."
+    "yaml": "Pin patched yaml (GHSA-48c2-rrv3-qjmp). 2.0.0 to 2.8.2 are vulnerable; 2.8.3 patches it. A lint plugin pins 2.4.1 exactly; config loading at build and lint time only.",
+    "cross-spawn": "Pin patched cross-spawn (GHSA-w3gc-668g-rf8f, Windows command injection). 7.0.0 to 7.1.0 are vulnerable; 7.1.1 patches it. Transitive via eslint (lint tooling only)."
   }
 }
