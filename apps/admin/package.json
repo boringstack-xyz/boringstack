@@ -82,7 +82,8 @@
     "fast-uri": "3.1.9",
     "yaml": "2.9.1",
     "glob": "14.0.6",
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "cross-spawn": "7.1.2"
   },
   "//overrides": {
     "_": "Why these transitive deps are pinned. Dev tooling only — lighthouse/lhci and http-server pull the vulnerable ranges; production output is a static bundle. Astro-only build deps (e.g. devalue, GHSA-77vg-94rm-hx3p) are pinned in apps/docs, not here — the Vite toolchain does not pull them.",
@@ -114,6 +115,7 @@
     "esbuild": "Pin patched esbuild (GHSA-67mh-4wv8-2f99, dev-server request forgery). drizzle-kit's @esbuild-kit loader asks for 0.18.x, which is vulnerable; 0.25.0 patches it. Dev tooling only.",
     "launch-editor": "Pin patched launch-editor (GHSA-587h-7wmj-h5pm, GHSA-698v-4r3x-3vcv, GHSA-r825-w8mm-5pxw). 2.14.1 is vulnerable; 2.14.2 patches it. Dev-server tooling only.",
     "fast-uri": "Pin patched fast-uri (GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr, GHSA-333x-w4r6-6crp, GHSA-xhq7-xmqj-769h). 3.1.8 is vulnerable; 3.1.9 patches them. Transitive via ajv in build tooling.",
-    "yaml": "Pin patched yaml (GHSA-48c2-rrv3-qjmp). 2.0.0 to 2.8.2 are vulnerable; 2.8.3 patches it. A lint plugin pins 2.4.1 exactly; config loading at build and lint time only."
+    "yaml": "Pin patched yaml (GHSA-48c2-rrv3-qjmp). 2.0.0 to 2.8.2 are vulnerable; 2.8.3 patches it. A lint plugin pins 2.4.1 exactly; config loading at build and lint time only.",
+    "cross-spawn": "Pin patched cross-spawn (GHSA-w3gc-668g-rf8f, Windows command injection). 7.0.0 to 7.1.0 are vulnerable; 7.1.1 patches it. Transitive via eslint (lint tooling only)."
   }
 }
