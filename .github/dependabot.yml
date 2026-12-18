@@ -114,6 +114,20 @@ updates:
         versions: [">= 5.108.3, < 6"]
       - dependency-name: "@tanstack/react-query-devtools"
         versions: [">= 5.108.3, < 6"]
+      # vite 8.4.2 grows the initial-route bundle by ~40 B gzip, which pushes it
+      # past the 270 kB budget in .size-limit.json (270.02 kB vs 270 kB; 8.3.8
+      # measures 269.98 kB). The budget must not be raised, so stay on 8.3.8.
+      # Try again on 2027-01-15 (or sooner if a release shrinks the bundle).
+      - dependency-name: "vite"
+        versions: [">= 8.4.0, < 9"]
+      # @playwright/test 1.66.0 does not match the Playwright image in
+      # tools/agent-evals/isolated/Dockerfile (v1.65.1-noble), so the isolation
+      # check (agent:check:docker, api.check/ui.check) fails on the mismatch.
+      # Stay on 1.65.1. Try again on 2027-01-15, bumping @playwright/test
+      # (package.json and bun.lock, with Bun 1.4.5) and the image in one
+      # change; then remove this entry.
+      - dependency-name: "@playwright/test"
+        versions: [">= 1.66.0, < 2"]
 
   - package-ecosystem: bun
     directory: /apps/docs
