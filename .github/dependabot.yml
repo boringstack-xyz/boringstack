@@ -244,6 +244,13 @@ updates:
     ignore:
       - dependency-name: "oven/bun"
         update-types: ["version-update:semver-major"]
+      # oven/bun 1.5.x cannot land from this app alone: the repo pins Bun 1.4.5
+      # in every package.json engines.bun, every Dockerfile and the workflows
+      # (engine-pin-parity in lint-meta fails on a lone api bump). The toolchain
+      # move must be one coordinated change across all apps and workflows.
+      # Try again on 2027-01-15.
+      - dependency-name: "oven/bun"
+        versions: ["1.5.x"]
 
   - package-ecosystem: docker
     directory: /apps/ui
