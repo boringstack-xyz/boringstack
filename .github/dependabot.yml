@@ -383,6 +383,22 @@ updates:
       # image in one change; then remove all playwright entries.
       - dependency-name: "mcr.microsoft.com/playwright"
         versions: ["v1.65.2-noble", ">= 1.65.2, < 1.66", "1.65.x"]
+      # PR #746 (v1.66.1-noble) failed the isolation check: the image must match
+      # @playwright/test 1.65.1 in apps/ui ("Playwright was just updated to
+      # 1.65.1", browser executable missing). The image was put back to
+      # v1.65.1-noble. Try again on or after 2026-12-29, bumping
+      # @playwright/test (package.json and bun.lock, with Bun 1.4.5, once past
+      # the 7-day minimum-release-age) and the image in one change.
+      - dependency-name: "mcr.microsoft.com/playwright"
+        versions: ["v1.66.1-noble", ">= 1.66, < 1.67", "1.66.x"]
+      - dependency-name: "playwright"
+        versions: ["v1.66.1-noble", ">= 1.66, < 1.67", "1.66.x"]
+      # PR #746 also bumped oven/bun to 1.5.0-debian; api.check failed in the
+      # isolation check and the repo pins Bun 1.4.5 for lockfiles everywhere, so
+      # the image stays on 1.4.5-debian. Try again on or after 2026-12-29, when
+      # the repo-wide Bun pin can move together with the image.
+      - dependency-name: "oven/bun"
+        versions: ["1.5.x", ">= 1.5.0, < 1.6"]
 
   - package-ecosystem: terraform
     directory: /infra/bootstrap
