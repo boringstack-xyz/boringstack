@@ -83,7 +83,8 @@
     "postcss-nested": "Pin postcss-nested 7.x so the tree resolves postcss-selector-parser 7.x (GHSA-rj75-hqrm-r3gf, quadratic flat-selector parsing in 6.1.4). @expressive-code/core pins postcss-nested ^6.0.1; 7.0.2 is the upstream pairing with postcss-selector-parser ^7. Build-time CSS for code blocks only.",
     "smol-toml": "Pin patched smol-toml (GHSA-r4xh-jqrq-34v2). 1.7.1 is vulnerable; 1.9.0 patches it. Transitive via astro (build-time config parsing). Mirrored in every app by the override-parity rule.",
     "source-map-js": "Pin patched source-map-js (GHSA-68fv-2mgg-jv7q). 1.2.1 is vulnerable; 1.2.2 patches it. Transitive via postcss / build tooling. Mirrored in every app by the override-parity rule.",
-    "follow-redirects": "Pin patched follow-redirects (GHSA-8r9p-f939-6h3c, GHSA-mrwp-f3q8-3g9p, GHSA-q3jh-wrc6-jgq8). 1.16.0 and 1.16.1 are vulnerable; 1.16.2 patches them. Transitive via axios."
+    "follow-redirects": "Pin patched follow-redirects (GHSA-8r9p-f939-6h3c, GHSA-mrwp-f3q8-3g9p, GHSA-q3jh-wrc6-jgq8). 1.16.0 and 1.16.1 are vulnerable; 1.16.2 patches them. Transitive via axios.",
+    "domutils": "Pin patched domutils (GHSA-42h4-gpjh-8xhf, GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj, GHSA-pvqx-4ghw-x6gp, GHSA-67qx-9g9r-35qr). Versions up to 4.0.2 are vulnerable; 4.1.2 patches them. Transitive via svgo > css-select (build-time only)."
   },
   "overrides": {
     "adm-zip": "0.6.1",
@@ -107,6 +108,7 @@
     "postcss-nested": "7.0.2",
     "smol-toml": "1.9.1",
     "source-map-js": "1.2.2",
-    "follow-redirects": "1.16.3"
+    "follow-redirects": "1.16.3",
+    "domutils": "4.1.2"
   }
 }
