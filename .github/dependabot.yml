@@ -399,6 +399,14 @@ updates:
       # the repo-wide Bun pin can move together with the image.
       - dependency-name: "oven/bun"
         versions: ["1.5.x", ">= 1.5.0, < 1.6"]
+      # PR #751 bumped both images again (oven/bun 1.5.0-debian and
+      # playwright v1.66.1-noble) despite the entries above and failed the
+      # isolation check the same way. Both were put back. Try again on or after
+      # 2026-12-29, moving @playwright/test, the Bun pin and the images together.
+      - dependency-name: "oven/bun"
+        versions: ["1.5.0-debian", "1.5.x", ">= 1.5.0, < 1.6"]
+      - dependency-name: "mcr.microsoft.com/playwright"
+        versions: ["v1.66.1-noble", ">= 1.66, < 1.67", "1.66.x"]
 
   - package-ecosystem: terraform
     directory: /infra/bootstrap
