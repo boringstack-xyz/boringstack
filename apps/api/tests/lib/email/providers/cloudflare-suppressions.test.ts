@@ -115,11 +115,11 @@ describe("Cloudflare suppressions", () => {
     expect(calls.every((call) => call.auth === "Bearer token")).toBe(true);
   });
 
-  test("a refused request throws", () => {
+  test("a refused request throws", async () => {
     installFetch(() => new Response("no", { status: 403 }));
 
     const client = new CloudflareSuppressionsClient("acct", "token");
 
-    expect(client.listSoftBounces()).rejects.toThrow("HTTP 403");
+    await expect(client.listSoftBounces()).rejects.toThrow("HTTP 403");
   });
 });
