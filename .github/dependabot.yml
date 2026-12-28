@@ -91,6 +91,19 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "zod"
         update-types: ["version-update:semver-major"]
+      # These releases grow the "Initial route" size-limit budget (270 kB gzip,
+      # apps/ui/.size-limit.json) past its limit: radix-ui 1.9.x by ~6.5 kB,
+      # react-router-dom 7.18.8 by ~160 B, react-helmet-async 3.2.x by ~290 B,
+      # react-hook-form 7.94.x by the last byte. The budget must not be raised,
+      # so each stays on its previous version. Try again on 2027-01-15.
+      - dependency-name: "radix-ui"
+        versions: ["1.9.x"]
+      - dependency-name: "react-router-dom"
+        versions: ["7.18.8"]
+      - dependency-name: "react-helmet-async"
+        versions: ["3.2.x"]
+      - dependency-name: "react-hook-form"
+        versions: ["7.94.x"]
       # @sentry/react 11.13.0 grows the initial-route bundle by ~230 B gzip,
       # which pushes it past the 270 kB budget in .size-limit.json (270.05 kB
       # vs 270 kB). The budget must not be raised, so stay on 11.10.0.
