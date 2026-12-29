@@ -97,6 +97,36 @@ updates:
       # Try again on 2027-01-15 (or sooner if a release shrinks the bundle).
       - dependency-name: "@sentry/react"
         versions: [">= 11.13.0, < 12"]
+      # The initial-route budget in .size-limit.json (270 kB gzip) has no
+      # headroom (main measures 269.98 kB) and must not be raised. These
+      # releases each grow the bundle past it: radix-ui 1.9.x by ~6.5 kB,
+      # react-router-dom 7.18.8 by ~170 B, react-hook-form 7.94.0 +
+      # @hookform/resolvers 7.0.25 + react-helmet-async 3.2.0 by ~280 B
+      # together, tailwind-merge 3.7.3 + react-i18next 18.0.4 +
+      # i18next-browser-languagedetector 8.3.2 by ~20 B together,
+      # lucide-react 1.95.0 and zustand 5.1.1 by ~20 B each. Stay on the
+      # versions on main. Try again on 2027-01-29 (or sooner if a bundle
+      # reduction gives the budget headroom).
+      - dependency-name: "radix-ui"
+        versions: [">= 1.9.0, < 2"]
+      - dependency-name: "react-router-dom"
+        versions: [">= 7.18.8, < 8"]
+      - dependency-name: "react-hook-form"
+        versions: [">= 7.94.0, < 8"]
+      - dependency-name: "@hookform/resolvers"
+        versions: [">= 7.0.25, < 8"]
+      - dependency-name: "react-helmet-async"
+        versions: [">= 3.2.0, < 4"]
+      - dependency-name: "tailwind-merge"
+        versions: [">= 3.7.3, < 4"]
+      - dependency-name: "react-i18next"
+        versions: [">= 18.0.4, < 19"]
+      - dependency-name: "i18next-browser-languagedetector"
+        versions: [">= 8.3.2, < 9"]
+      - dependency-name: "lucide-react"
+        versions: [">= 1.95.0, < 2"]
+      - dependency-name: "zustand"
+        versions: [">= 5.1.1, < 6"]
       # i18next 27.2.1 grows the initial-route bundle by ~50 B gzip, which
       # pushes it past the 270 kB budget in .size-limit.json (270.01 kB vs
       # 270 kB; 27.1.5 measures 269.96 kB). The budget must not be raised, so
