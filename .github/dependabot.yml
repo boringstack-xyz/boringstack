@@ -268,6 +268,14 @@ updates:
     ignore:
       - dependency-name: "oven/bun"
         update-types: ["version-update:semver-major"]
+      # oven/bun 1.5.x: the engine-pin-parity lint (lint:meta) requires the
+      # Dockerfiles to match packageManager bun@1.4.5, which is also pinned in
+      # package.json, bun.lock and .github/workflows. A Bun bump has to land
+      # everywhere in one change, not as a single-Dockerfile PR (#745). The
+      # image was put back to 1.4.5. Try again on or after 2027-01-19, together
+      # with a repo-wide Bun bump.
+      - dependency-name: "oven/bun"
+        versions: [">=1.5.0", "<1.6.0"]
       - dependency-name: "node"
         update-types: ["version-update:semver-major"]
 
